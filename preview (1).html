@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<title>♻️ Rūšiavimo viktorina</title>
+
+<style>
+
+body{
+font-family:'Segoe UI',sans-serif;
+background:linear-gradient(135deg,#6dd5ed,#2193b0);
+height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+margin:0;
+}
+
+.quiz{
+background:white;
+width:650px;
+padding:30px;
+border-radius:20px;
+box-shadow:0 15px 40px rgba(0,0,0,0.25);
+text-align:center;
+}
+
+h2{
+color:#2e7d32;
+margin-bottom:10px;
+}
+
+#stars{
+font-size:28px;
+margin-bottom:15px;
+letter-spacing:4px;
+}
+
+#timer{
+width:70px;
+height:70px;
+margin:auto;
+border-radius:50%;
+background:#ff5252;
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:22px;
+font-weight:bold;
+margin-bottom:20px;
+}
+
+#question{
+font-size:20px;
+margin-bottom:20px;
+}
+
+button{
+width:85%;
+padding:14px;
+margin:8px;
+border:none;
+border-radius:10px;
+font-size:16px;
+background:linear-gradient(45deg,#43a047,#66bb6a);
+color:white;
+cursor:pointer;
+transition:0.2s;
+}
+
+button:hover{
+transform:scale(1.05);
+}
+
+#next{
+background:linear-gradient(45deg,#1e88e5,#42a5f5);
+}
+
+#result{
+font-size:20px;
+margin-top:10px;
+font-weight:bold;
+}
+
+#explanation{
+margin-top:10px;
+font-style:italic;
+color:#555;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="quiz">
+
+<h2>♻️ Rūšiavimo viktorina</h2>
+
+<div id="stars">☆☆☆☆☆☆☆☆☆☆</div>
+
+<div id="timer">30</div>
+
+<h3 id="question"></h3>
+
+<div id="answers"></div>
+
+<p id="result"></p>
+<p id="explanation"></p>
+
+<button id="next" onclick="nextQuestion()" style="display:none">Kitas klausimas</button>
+
+</div>
+
+<script>
+
+let questions=[
+
+{
+q:"Rūšiavimui tinkamos tik švariai išplautos pakuotės.",
+a:["Taip","Ne, užtenka tik išpilti skysčius"],
+c:1,
+e:"Plauti pakuočių nebūtina. Svarbiausia – kad iš jų nebėgtų skysčiai."
+},
+
+{
+q:"Ar galima į stiklo konteinerį mesti porcelianą ar keramiką?",
+a:["Taip","Ne"],
+c:1,
+e:"Porcelianas ir keramika nėra perdirbami."
+},
+
+{
+q:"Jeigu popierinė pakuotė yra su lipnia juostele, ar ją galima mesti į popieriaus konteinerį?",
+a:["Taip","Ne"],
+c:0,
+e:"Lipni juostelė netrukdo, tačiau dėžutes reikia išlankstyti."
+},
+
+{
+q:"Kuri yra pakuočių rūšiavimo nauda?",
+a:["Išteklių taupymas","Energijos taupymas","Kova su klimato kaita","Visi aukščiau išvardinti"],
+c:3,
+e:"Rūšiavimas taupo išteklius, energiją ir padeda kovoti su klimato kaita."
+},
+
+{
+q:"Kiek kartų galima perdirbti stiklą?",
+a:["Vieną","Tris","Iki 10","Neribotą kiekį kartų"],
+c:3,
+e:"Stiklą galima perdirbti neribotai."
+},
+
+{
+q:"Į kurį konteinerį metamos kombinuotos pakuotės (TetraPak)?",
+a:["Į stiklo","Į plastiko","Į popieriaus","Į bendrų atliekų"],
+c:1,
+e:"Kombinuotos pakuotės metamos į plastiko konteinerį."
+},
+
+{
+q:"Kiek pakuočių atliekų per metus vidutiniškai išrūšiuoja vienas lietuvis?",
+a:["Apie 1 kg","Apie 10 kg","Apie 60 kg","Apie 100 kg"],
+c:1,
+e:"Vidutiniškai išrūšiuojama apie 10 kg."
+},
+
+{
+q:"Kaip teisingai rūšiuoti elektros lemputes?",
+a:["Mesti į stiklo konteinerį","Mesti į plastiko konteinerį","Priduoti į specialų punktą"],
+c:2,
+e:"Lemputėse yra metalų ir cheminių medžiagų."
+},
+
+{
+q:"Į kurį konteinerį metamos metalinės skardinės?",
+a:["Į stiklo","Į plastiko","Į popieriaus","Į bendrų atliekų"],
+c:1,
+e:"Metalines pakuotes reikia mesti į plastiko konteinerį."
+},
+
+{
+q:"Kiek popieriaus reikia perdirbti, kad būtų išsaugotas vienas medis?",
+a:["6 kg","16 kg","60 kg","600 kg"],
+c:2,
+e:"Vienam medžiui išsaugoti reikia apie 58,8 kg popieriaus."
+}
+
+]
+
+let current=0
+let stars=0
+let time=30
+let timer
+
+function loadQuestion(){
+
+clearInterval(timer)
+time=30
+document.getElementById("timer").innerText=time
+
+timer=setInterval(()=>{
+time--
+document.getElementById("timer").innerText=time
+
+if(time==0){
+clearInterval(timer)
+document.getElementById("result").innerHTML="⏰ Laikas baigėsi!"
+document.getElementById("next").style.display="block"
+}
+
+},1000)
+
+document.getElementById("result").innerHTML=""
+document.getElementById("explanation").innerHTML=""
+document.getElementById("next").style.display="none"
+
+let q=questions[current]
+document.getElementById("question").innerHTML=(current+1)+". "+q.q
+
+let html=""
+
+q.a.forEach((ans,i)=>{
+html+=`<button onclick="answer(${i})">${ans}</button>`
+})
+
+document.getElementById("answers").innerHTML=html
+
+}
+
+function answer(i){
+
+clearInterval(timer)
+
+let q=questions[current]
+
+if(i==q.c){
+stars++
+updateStars()
+document.getElementById("result").innerHTML="✅ Teisingai!"
+}else{
+document.getElementById("result").innerHTML="❌ Neteisingai"
+}
+
+document.getElementById("explanation").innerHTML=q.e
+document.getElementById("next").style.display="block"
+
+}
+
+function updateStars(){
+
+let display=""
+
+for(let i=0;i<stars;i++) display+="⭐"
+for(let i=stars;i<10;i++) display+="☆"
+
+document.getElementById("stars").innerHTML=display
+
+}
+
+function nextQuestion(){
+
+current++
+
+if(current<questions.length){
+loadQuestion()
+}else{
+
+document.querySelector(".quiz").innerHTML=
+`<h2>🎉 Viktorina baigta!</h2>
+<h3>Surinkai ${stars} iš 10 žvaigždučių ⭐</h3>`
+
+}
+
+}
+
+loadQuestion()
+
+</script>
+
+</body>
+</html>
